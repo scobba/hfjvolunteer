@@ -266,7 +266,7 @@ test('non-medical volunteers: no license or call, their own agreement, PHI train
   let s = plain(app.portal_bootstrap(token));
   assert.equal(s.calendar, null, 'no call calendar');
   assert.ok(!s.tasks.some((t) => t.type === 'credential'), 'no license step');
-  assert.deepEqual(s.tasks.filter((t) => t.docKey).map((t) => t.docKey), ['background_auth', 'phi_policy', 'confidentiality', 'support_agreement', 'attestation']);
+  assert.deepEqual(s.tasks.filter((t) => t.docKey).map((t) => t.docKey), ['background_auth', 'phi_policy', 'confidentiality', 'support_agreement', 'support_attestation']);
   assert.deepEqual(s.tasks.filter((t) => t.type === 'hfj').map((t) => t.title), ['Background check determination', 'Volunteer orientation completed']);
   assert.match(s.forms.support_agreement.html, /volunteers as <span class="filled">Case Management/);
 
@@ -281,4 +281,20 @@ test('non-medical volunteers: no license or call, their own agreement, PHI train
   const keys = app.readRows_('Requirements').filter((r) => r.VolunteerID === 'HFJV-00001').map((r) => r.RequirementKey).sort();
   assert.deepEqual(plain(keys), ['attestation', 'bg_auth', 'bg_determination', 'hipaa', 'orientation', 'support_agreement']);
   assert.throws(() => app.portal_calendar(token, '2026-10'), /physicians, NPs and PAs/);
+});
+
+test('the annual attestation: providers sign the license version, non-medical volunteers their own', () => {
+  const { app, gas } = setup();
+  gas.main.getSheetByName('Documents').appendRow(['support_attestation', 'Annual Volunteer Attestation (Non-Medical)', '1.0', '', '# Attestation\nNo license here.', '']);
+  app.api_bulkInvite('Ann Lee, ann@example.com, MD\nDana Ruiz, dana@example.com, Case Management', 'Active');
+  const tok = (e) => tokenFrom(gas.sent.filter((m) => m.to === e).pop(), 't');
+  const md = plain(app.portal_bootstrap(tok('ann@example.com')));
+  const cm = plain(app.portal_bootstrap(tok('dana@example.com')));
+  assert.ok(md.tasks.some((t) => t.docKey === 'attestation') && !md.tasks.some((t) => t.docKey === 'support_attestation'));
+  assert.ok(cm.tasks.some((t) => t.docKey === 'support_attestation') && !cm.tasks.some((t) => t.docKey === 'attestation'));
+  assert.throws(() => app.portal_sign(tok('dana@example.com'), 'attestation', sig), /doesn't apply/);
+  app.portal_sign(tok('dana@example.com'), 'support_attestation', sig);
+  const dana = app.readRows_('Volunteers').find((v) => v.Email === 'dana@example.com');
+  assert.equal(dana.LastAttestationDate, '2026-10-09', 'counts as their annual attestation');
+  assert.equal(plain(app.portal_bootstrap(tok('dana@example.com'))).tasks.find((t) => t.docKey === 'support_attestation').status, 'done');
 });

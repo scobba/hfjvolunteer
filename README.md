@@ -136,7 +136,8 @@ and **Patient Support** (category *Support*). They're invited like anyone else
 - **Non-Medical Volunteer Agreement** (`support_agreement` in the Documents
   tab), countersigned by HFJ
 - Volunteer orientation completed (HFJ marks it)
-- Annual attestation
+- Annual attestation: their own version, `support_attestation` in the
+  Documents tab, without the license questions (providers keep `attestation`)
 
 No license step, no call calendar, no malpractice or EHR item. Their page says
 *Cleared to volunteer* rather than *Eligible for call*.
