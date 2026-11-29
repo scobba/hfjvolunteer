@@ -298,3 +298,20 @@ test('the annual attestation: providers sign the license version, non-medical vo
   assert.equal(dana.LastAttestationDate, '2026-10-09', 'counts as their annual attestation');
   assert.equal(plain(app.portal_bootstrap(tok('dana@example.com'))).tasks.find((t) => t.docKey === 'support_attestation').status, 'done');
 });
+
+test('nurses and CNAs sign the Nurse and CNA Volunteer Agreement, HFJ countersigns, and the requirement completes', () => {
+  const { app, gas } = setup();
+  gas.main.getSheetByName('Documents').appendRow(['nurse_agreement', 'Nurse and CNA Volunteer Agreement', '1.0', '', '# Agreement\n{{Name}}, {{Role}}, license {{LicenseNumber}}.', '']);
+  app.api_bulkInvite('Rita Lee, rita@example.com, RN', 'Prospective');
+  const token = tokenFrom(gas.sent.find((m) => m.to === 'rita@example.com'), 't');
+  app.portal_saveCredential(token, { Type: 'CA Registered Nurse License', LicenseNumber: 'RN 95123', ExpirationDate: '2027-06-30' }, pdfFile);
+  const s = plain(app.portal_bootstrap(token));
+  const form = s.forms.nurse_agreement;
+  assert.deepEqual(form.fields.map((f) => [f.key, f.value]), [['Role', 'RN'], ['LicenseNumber', 'RN 95123']]);
+  assert.match(form.html, /Rita Lee.*RN.*license <span class="filled">RN 95123/s);
+  assert.throws(() => app.portal_sign(token, 'nurse_agreement', Object.assign({ fields: { Role: 'RN' } }, sig)), /License or certificate number is required/);
+  app.portal_sign(token, 'nurse_agreement', Object.assign({ fields: { Role: 'RN', LicenseNumber: 'RN 95123' } }, sig));
+  const id = plain(app.api_dashboard()).awaitingHfj.find((r) => r.title === 'Nurse and CNA Volunteer Agreement').signatureId;
+  app.api_countersign([id], { typedName: 'Anthony Walls', title: 'CEO', image: sig.image });
+  assert.equal(app.readRows_('Requirements').find((r) => r.RequirementKey === 'nurse_agreement').Status, 'Complete');
+});

@@ -117,8 +117,7 @@ older one to do it again, from its EffectiveDate (blank = right away):
   for this: one is signed once, the other is yearly anyway.
 
 A document missing
-from the tab shows volunteers *HFJ is finalizing this document* (that's how
-the Nurse/CNA agreement appears until it exists). The **Documents** page in
+from the tab shows volunteers *HFJ is finalizing this document*. The **Documents** page in
 the dashboard previews each one.
 
 To load the starting text: open the Documents tab, then **File → Import →
@@ -444,8 +443,6 @@ These are judgment calls. Each is easy to change.
   *disclosure* to be a standalone document. The current form combines the
   disclosure, the authorization and a release. Worth raising with your lawyer
   alongside the recheck interval.
-- **The Nurse/CNA agreement** doesn't exist yet. Add a `nurse_agreement` row
-  to `DOC_FORMS` and the Documents tab when it does.
 
 ## Development
 

@@ -80,7 +80,7 @@ function onboardingTasks(v, reqRows, creds, signatures, documents, today, opts) 
     tasks.push(task);
   });
 
-  // Agreements HFJ hasn't written yet (the Nurse/CNA agreement).
+  // A volunteer requirement with no document in DOC_FORMS yet (none today; kept for the next new agreement).
   defs.forEach(function (d) {
     var covered = DOC_ORDER.some(function (k) { return DOC_FORMS[k].requirements.indexOf(d.key) !== -1; });
     if (d.owner === 'volunteer' && !covered && !reqDone(d.key)) {
