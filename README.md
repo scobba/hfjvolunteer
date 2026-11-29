@@ -16,7 +16,7 @@ Google Apps Script + Google Sheets. **No PHI**, only volunteer data.
 ## What Phase 1 does
 
 - **One roster** (`Volunteers`), one row per person, with `Category`
-  (LIP / NurseCNA / BehavioralHealth) set from the credential.
+  (LIP / NurseCNA / BehavioralHealth / Support) set from the credential.
 - **Credentials** tab: one row per license/registration, each with its own
   expiration. Recording a credential shows the volunteer's capture next to a
   link to the board's own lookup. One click records *verified against primary
@@ -124,6 +124,22 @@ the dashboard previews each one.
 To load the starting text: open the Documents tab, then **File → Import →
 Upload** the CSV I provided. Choose **Replace current sheet**, and untick
 **Convert text to numbers, dates, and formulas**.
+
+## Non-medical volunteers
+
+Two credentials for volunteers without a clinical license: **Case Management**
+and **Patient Support** (category *Support*). They're invited like anyone else
+(e.g. `Dana Ruiz, dana@example.com, Case Management`) and their checklist is:
+
+- Background check authorization (signed) and HFJ's determination
+- PHI policy acknowledgment and Confidentiality Agreement
+- **Non-Medical Volunteer Agreement** (`support_agreement` in the Documents
+  tab), countersigned by HFJ
+- Volunteer orientation completed (HFJ marks it)
+- Annual attestation
+
+No license step, no call calendar, no malpractice or EHR item. Their page says
+*Cleared to volunteer* rather than *Eligible for call*.
 
 ## What Phase 3 adds: the call calendar
 

@@ -67,8 +67,10 @@
     return '<span class="chip ' + cls + '">' + esc(status || '—') + '</span>';
   }
 
-  function eligibleChip(ok) {
-    return ok ? '<span class="chip ok">Eligible for call</span>' : '<span class="chip bad">Not eligible</span>';
+  /** Physicians, NPs and PAs are cleared for call; everyone else is cleared to volunteer. */
+  function eligibleChip(ok, credential) {
+    var call = !credential || (META.callCredentials || []).indexOf(credential) !== -1;
+    return ok ? '<span class="chip ok">' + (call ? 'Eligible for call' : 'Cleared to volunteer') + '</span>' : '<span class="chip bad">Not cleared</span>';
   }
 
   function reasonsList(reasons) {
@@ -205,7 +207,7 @@
     call('api_roster').then(function (rows) {
       app.innerHTML = '<h1>Roster</h1><div class="filters">' +
         '<input id="fq" type="search" placeholder="Search name or email" value="' + esc(rosterFilter.q) + '">' +
-        '<select id="fc">' + options(['LIP', 'NurseCNA', 'BehavioralHealth'], rosterFilter.category, 'All categories') + '</select>' +
+        '<select id="fc">' + options(['LIP', 'NurseCNA', 'BehavioralHealth', 'Support'], rosterFilter.category, 'All categories') + '</select>' +
         '<select id="fs">' + options([{ value: 'current', label: 'Active + Prospective' }, { value: '', label: 'All statuses' }]
           .concat(META.volunteerStatuses), rosterFilter.status) + '</select></div>' +
         '<div class="card table-wrap"><table><thead><tr><th>Name</th><th>Credential</th><th>Status</th>' +
@@ -223,7 +225,7 @@
           return '<tr><td>' + vlink(r.VolunteerID, r.Name) + (r.needsReview ? ' <span class="chip info">review</span>' : '') +
             '<div class="small muted">' + esc(r.VolunteerID) + '</div></td>' +
             '<td>' + esc(r.Credential || '?') + '</td><td>' + statusChip(r.Status) + '</td>' +
-            '<td>' + eligibleChip(r.eligible) + (r.eligible ? '' : '<div class="small muted">' + r.reasons.length + ' issue(s)</div>') + '</td>' +
+            '<td>' + eligibleChip(r.eligible, r.Credential) + (r.eligible ? '' : '<div class="small muted">' + r.reasons.length + ' issue(s)</div>') + '</td>' +
             '<td class="hide-sm">' + r.done + '/' + r.total + '</td>' +
             '<td class="hide-sm">' + esc(r.nextExpiration || '—') + '</td></tr>';
         }).join('') || '<tr><td colspan="6" class="muted">No volunteers match.</td></tr>';
@@ -316,7 +318,7 @@
       var html = '<p class="small"><a href="#/roster">← Roster</a></p>' +
         '<h1>' + esc(v.Name) + (v.PreferredName ? ' <span class="muted">(' + esc(v.PreferredName) + ')</span>' : '') + '</h1>' +
         '<p>' + esc(v.VolunteerID) + ' · ' + esc(v.Credential || 'no credential') + ' · ' + esc(v.Category || '') + ' ' +
-        statusChip(v.Status) + ' ' + eligibleChip(d.eligibility.eligible) + '</p>' +
+        statusChip(v.Status) + ' ' + eligibleChip(d.eligibility.eligible, v.Credential) + '</p>' +
         (d.eligibility.eligible ? '' : '<div class="card">' + '<h2>Why not eligible</h2>' + reasonsList(d.eligibility.reasons) + '</div>');
 
       html += onboardingCard(d) + credentialsCard(d) + requirementsCard(d) + attestationCard(d) + profileCard(v);

@@ -16,6 +16,7 @@ var REQUIREMENT_DEFS = [
     note: 'Agreement not drafted yet.' },
   { key: 'bh_agreement', label: 'BH Provider & Trainee Agreement', owner: 'volunteer',
     groups: ['BH_LICENSED', 'BH_TRAINEE'] },
+  { key: 'support_agreement', label: 'Non-Medical Volunteer Agreement', owner: 'volunteer', groups: ['SUPPORT'] },
   { key: 'add_a_supervision', label: 'Addendum A — NP/PA supervision', owner: 'volunteer', groups: ['NP_PA'] },
   { key: 'add_b_telehealth', label: 'Addendum B — Telehealth', owner: 'volunteer', groups: ['MD_DO', 'NP_PA'],
     when: function (v) { return v.Telehealth === true; } },
@@ -24,20 +25,21 @@ var REQUIREMENT_DEFS = [
   { key: 'add_c_education', label: 'Addendum C — Education/Training', owner: 'volunteer', groups: ['MD_DO', 'NP_PA'],
     when: function (v) { return v.Precepting === true; } },
   { key: 'bg_auth', label: 'Background check authorization', owner: 'volunteer',
-    groups: ['MD_DO', 'NP_PA', 'RN_CNA', 'BH_LICENSED', 'BH_TRAINEE'] },
+    groups: ['MD_DO', 'NP_PA', 'RN_CNA', 'BH_LICENSED', 'BH_TRAINEE', 'SUPPORT'] },
   { key: 'bg_determination', label: 'Background check determination', owner: 'admin',
-    groups: ['MD_DO', 'NP_PA', 'RN_CNA', 'BH_LICENSED', 'BH_TRAINEE'] },
+    groups: ['MD_DO', 'NP_PA', 'RN_CNA', 'BH_LICENSED', 'BH_TRAINEE', 'SUPPORT'] },
   { key: 'hipaa', label: 'HIPAA/PHI training + confidentiality agreement', owner: 'volunteer',
-    groups: ['MD_DO', 'NP_PA', 'RN_CNA', 'BH_LICENSED', 'BH_TRAINEE'] },
+    groups: ['MD_DO', 'NP_PA', 'RN_CNA', 'BH_LICENSED', 'BH_TRAINEE', 'SUPPORT'] },
   { key: 'malpractice', label: 'Added to malpractice policy', owner: 'admin',
     groups: ['MD_DO', 'NP_PA', 'RN_CNA', 'BH_LICENSED', 'BH_TRAINEE'] },
   // The key dates from when the EHR was going to be Athena; it stays so existing Requirements rows still match.
   { key: 'athena', label: 'HFJ EHR access provisioned', owner: 'admin',
     groups: ['MD_DO', 'NP_PA', 'RN_CNA', 'BH_LICENSED', 'BH_TRAINEE'] },
   { key: 'supervisor', label: 'Named supervisor', owner: 'admin', groups: ['NP_PA', 'BH_TRAINEE'] },
+  { key: 'orientation', label: 'Volunteer orientation completed', owner: 'admin', groups: ['SUPPORT'] },
   { key: 'school', label: 'School/program verification', owner: 'admin', groups: ['BH_TRAINEE'] },
   { key: 'attestation', label: 'Annual re-attestation', owner: 'system',
-    groups: ['MD_DO', 'NP_PA', 'RN_CNA', 'BH_LICENSED', 'BH_TRAINEE'] }
+    groups: ['MD_DO', 'NP_PA', 'RN_CNA', 'BH_LICENSED', 'BH_TRAINEE', 'SUPPORT'] }
 ];
 
 function credentialInfo(credential) {
