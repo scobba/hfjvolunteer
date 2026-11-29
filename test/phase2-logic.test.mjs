@@ -30,7 +30,7 @@ test('documents per credential follow the matrix', () => {
   assert.deepEqual(plain(app.documentsFor(vol())), ['background_auth', 'phi_policy', 'confidentiality', 'vpa', 'attestation']);
   assert.deepEqual(plain(app.documentsFor(vol({ Credential: 'NP', Telehealth: true }))),
     ['background_auth', 'phi_policy', 'confidentiality', 'vpa', 'add_a_supervision', 'add_b_telehealth', 'attestation']);
-  assert.deepEqual(plain(app.documentsFor(vol({ Credential: 'RN' }))), ['background_auth', 'phi_policy', 'confidentiality', 'attestation']);
+  assert.deepEqual(plain(app.documentsFor(vol({ Credential: 'RN' }))), ['background_auth', 'phi_policy', 'confidentiality', 'nurse_agreement', 'attestation']);
   assert.ok(app.documentsFor(vol({ Credential: 'AMFT' })).includes('bh_agreement'));
 });
 
@@ -79,7 +79,8 @@ test('onboarding checklist statuses', () => {
   t = plain(app.onboardingTasks(v, reqs, [cred], [], docs, '2026-10-09', {}));
   assert.equal(t.find((x) => x.key === 'license-0').status, 'waiting');
   t = plain(app.onboardingTasks(vol({ Credential: 'RN' }), [], [], [], docs, '2026-10-09', {}));
-  assert.equal(t.find((x) => x.key === 'req-nurse_agreement').status, 'unavailable');
+  assert.equal(t.find((x) => x.key === 'doc-nurse_agreement').status, 'unavailable', 'a signable document, once its text is in the Documents tab');
+  assert.ok(!t.some((x) => x.key === 'req-nurse_agreement'));
 });
 
 test('uploads: type is decided by the bytes, and must match the name', () => {

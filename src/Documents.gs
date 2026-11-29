@@ -41,6 +41,13 @@ var DOC_FORMS = {
     ]
   },
   vpa: { kind: 'sign', requirements: ['vpa'], countersign: true },
+  nurse_agreement: {
+    kind: 'sign', requirements: ['nurse_agreement'], countersign: true,
+    fields: [
+      { key: 'Role', label: 'Role (RN or CNA)', prefill: 'credential', required: true },
+      { key: 'LicenseNumber', label: 'License or certificate number', prefill: 'license', required: true }
+    ]
+  },
   add_a_supervision: {
     kind: 'sign', requirements: ['add_a_supervision'], countersign: true,
     fields: [{ key: 'SupervisingPhysician', label: 'Supervising physician', required: true }]
@@ -71,6 +78,7 @@ var DOC_FORMS = {
 var DOC_DEFAULT_TITLES = {
   phi_policy: 'HFJ PHI Handling & Documentation Policy', confidentiality: 'HFJ Confidentiality Agreement',
   background_auth: 'Background Check Disclosure and Authorization', vpa: 'Volunteer Provider Agreement',
+  nurse_agreement: 'Nurse and CNA Volunteer Agreement',
   add_a_supervision: 'Addendum A: NP/PA Supervision', add_b_telehealth: 'Addendum B: Telehealth Services',
   add_c_education: 'Addendum C: Education and Training',
   bh_agreement: 'Behavioral Health Provider and Trainee Agreement', support_agreement: 'Non-Medical Volunteer Agreement',
@@ -78,7 +86,7 @@ var DOC_DEFAULT_TITLES = {
 };
 
 /** Display order in the volunteer portal. */
-var DOC_ORDER = ['background_auth', 'phi_policy', 'confidentiality', 'vpa', 'add_a_supervision',
+var DOC_ORDER = ['background_auth', 'phi_policy', 'confidentiality', 'vpa', 'nurse_agreement', 'add_a_supervision',
   'add_b_telehealth', 'add_c_education', 'bh_agreement', 'support_agreement', 'attestation', 'support_attestation'];
 
 var SIGNATURE_STATUS = {
