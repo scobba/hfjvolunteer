@@ -13,6 +13,8 @@
  * sensitive: field values go into the signed PDF only, never into the spreadsheet.
  * supervisor: a BH trainee's supervising clinician also signs, via an emailed link.
  * countersign: an HFJ admin signs after the volunteer (and supervisor).
+ * groups / notGroups: only for, or not for, volunteers in these credential groups
+ *   (two versions of the same document, e.g. the annual attestation).
  * signOnce: a new Version doesn't ask people who already signed to sign again.
  */
 var DOC_FORMS = {
@@ -60,7 +62,9 @@ var DOC_FORMS = {
     kind: 'sign', requirements: ['support_agreement'], countersign: true,
     fields: [{ key: 'Role', label: 'Volunteer role', prefill: 'credential', required: true }]
   },
-  attestation: { kind: 'sign', requirements: ['attestation'], attestation: true }
+  // Providers attest to their license; non-medical volunteers sign a version without it.
+  attestation: { kind: 'sign', requirements: ['attestation'], attestation: true, notGroups: ['SUPPORT'] },
+  support_attestation: { kind: 'sign', requirements: ['attestation'], attestation: true, groups: ['SUPPORT'] }
 };
 
 /** Names shown before a document has been added to the Documents tab. */
@@ -70,12 +74,12 @@ var DOC_DEFAULT_TITLES = {
   add_a_supervision: 'Addendum A: NP/PA Supervision', add_b_telehealth: 'Addendum B: Telehealth Services',
   add_c_education: 'Addendum C: Education and Training',
   bh_agreement: 'Behavioral Health Provider and Trainee Agreement', support_agreement: 'Non-Medical Volunteer Agreement',
-  attestation: 'Annual Volunteer Attestation'
+  attestation: 'Annual Volunteer Attestation', support_attestation: 'Annual Volunteer Attestation (Non-Medical)'
 };
 
 /** Display order in the volunteer portal. */
 var DOC_ORDER = ['background_auth', 'phi_policy', 'confidentiality', 'vpa', 'add_a_supervision',
-  'add_b_telehealth', 'add_c_education', 'bh_agreement', 'support_agreement', 'attestation'];
+  'add_b_telehealth', 'add_c_education', 'bh_agreement', 'support_agreement', 'attestation', 'support_attestation'];
 
 var SIGNATURE_STATUS = {
   AWAITING_SUPERVISOR: 'Awaiting supervisor',
@@ -136,8 +140,13 @@ function cleanFormValues(docKey, volunteer, raw) {
 function documentsFor(volunteer) {
   var defs = requiredDefsFor(volunteer) || [];
   var keys = defs.map(function (d) { return d.key; });
+  var info = credentialInfo(volunteer.Credential);
+  var group = info ? info.group : '';
   return DOC_ORDER.filter(function (docKey) {
-    return DOC_FORMS[docKey].requirements.some(function (r) { return keys.indexOf(r) !== -1; });
+    var form = DOC_FORMS[docKey];
+    if (form.groups && form.groups.indexOf(group) === -1) return false;
+    if (form.notGroups && form.notGroups.indexOf(group) !== -1) return false;
+    return form.requirements.some(function (r) { return keys.indexOf(r) !== -1; });
   });
 }
 
