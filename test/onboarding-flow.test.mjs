@@ -254,3 +254,31 @@ test('versions survive Sheets: "1.0" stays text, and rows already stored as the 
   app.dailyJob();
   assert.ok(!gas.sent.some((m) => /HFJ updated/.test(m.subject)));
 });
+
+test('non-medical volunteers: no license or call, their own agreement, PHI training and background check, HFJ countersigns', () => {
+  const { app, gas } = setup();
+  gas.main.getSheetByName('Documents').appendRow(['support_agreement', 'Non-Medical Volunteer Agreement', '1.0', '', '# Agreement\n{{Name}} volunteers as {{Role}}.', '']);
+  const res = plain(app.api_bulkInvite('Dana Ruiz, dana@example.com, Case Management\nLee Park, lee@example.com, patient navigator', 'Prospective'));
+  assert.deepEqual([res.created, res.errors], [2, []]);
+  assert.deepEqual(plain(app.readRows_('Volunteers').map((v) => [v.Credential, v.Category])), [['Case Management', 'Support'], ['Patient Support', 'Support']]);
+
+  const token = tokenFrom(gas.sent.find((m) => m.to === 'dana@example.com'), 't');
+  let s = plain(app.portal_bootstrap(token));
+  assert.equal(s.calendar, null, 'no call calendar');
+  assert.ok(!s.tasks.some((t) => t.type === 'credential'), 'no license step');
+  assert.deepEqual(s.tasks.filter((t) => t.docKey).map((t) => t.docKey), ['background_auth', 'phi_policy', 'confidentiality', 'support_agreement', 'attestation']);
+  assert.deepEqual(s.tasks.filter((t) => t.type === 'hfj').map((t) => t.title), ['Background check determination', 'Volunteer orientation completed']);
+  assert.match(s.forms.support_agreement.html, /volunteers as <span class="filled">Case Management/);
+
+  app.portal_acknowledge(token, 'phi_policy');
+  app.portal_sign(token, 'confidentiality', Object.assign({ fields: { Role: 'Case Management' } }, sig));
+  app.portal_sign(token, 'support_agreement', Object.assign({ fields: { Role: 'Case Management' } }, sig));
+  const id = plain(app.api_dashboard()).awaitingHfj.find((r) => r.title === 'Non-Medical Volunteer Agreement').signatureId;
+  app.api_countersign([id], { typedName: 'Anthony Walls', title: 'CEO', image: sig.image });
+  const req = (k) => app.readRows_('Requirements').find((r) => r.VolunteerID === 'HFJV-00001' && r.RequirementKey === k);
+  assert.equal(req('support_agreement').Status, 'Complete');
+  assert.equal(req('hipaa').Status, 'Complete');
+  const keys = app.readRows_('Requirements').filter((r) => r.VolunteerID === 'HFJV-00001').map((r) => r.RequirementKey).sort();
+  assert.deepEqual(plain(keys), ['attestation', 'bg_auth', 'bg_determination', 'hipaa', 'orientation', 'support_agreement']);
+  assert.throws(() => app.portal_calendar(token, '2026-10'), /physicians, NPs and PAs/);
+});

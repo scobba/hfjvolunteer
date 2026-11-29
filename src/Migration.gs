@@ -59,7 +59,7 @@ var MIGRATION_RULES = [
 /** Requirements whose source cell may hold a name or other text rather than a checkbox. */
 var DETAIL_REQUIREMENTS = ['supervisor', 'school', 'bg_determination'];
 
-var MAIN_AGREEMENT = { LIP: 'vpa', NurseCNA: 'nurse_agreement', BehavioralHealth: 'bh_agreement' };
+var MAIN_AGREEMENT = { LIP: 'vpa', NurseCNA: 'nurse_agreement', BehavioralHealth: 'bh_agreement', Support: 'support_agreement' };
 
 function normalizeHeader(h) {
   return String(h || '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -146,7 +146,8 @@ function parseCredential(v) {
     [/\bMD\b|PHYSICIAN/, 'MD'], [/\bDO\b/, 'DO'],
     [/\b(F|A|PM|W)?NP(-C)?\b|NURSE PRACTITIONER/, 'NP'],
     [/\bPA(-C)?\b|PHYSICIAN ASSISTANT/, 'PA'],
-    [/\bCNA\b|NURSE ASSISTANT/, 'CNA'], [/\bRN\b|REGISTERED NURSE/, 'RN']
+    [/\bCNA\b|NURSE ASSISTANT/, 'CNA'], [/\bRN\b|REGISTERED NURSE/, 'RN'],
+    [/CASE ?MANAG|SOCIAL WORK/, 'Case Management'], [/PATIENT SUPPORT|NAVIGAT|ADVOCATE/, 'Patient Support']
   ];
   for (var i = 0; i < rules.length; i++) if (rules[i][0].test(s)) return rules[i][1];
   return '';

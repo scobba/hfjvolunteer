@@ -56,6 +56,10 @@ var DOC_FORMS = {
       { key: 'ProgramRepresentative', label: 'Program representative', when: 'trainee' }
     ]
   },
+  support_agreement: {
+    kind: 'sign', requirements: ['support_agreement'], countersign: true,
+    fields: [{ key: 'Role', label: 'Volunteer role', prefill: 'credential', required: true }]
+  },
   attestation: { kind: 'sign', requirements: ['attestation'], attestation: true }
 };
 
@@ -65,12 +69,13 @@ var DOC_DEFAULT_TITLES = {
   background_auth: 'Background Check Disclosure and Authorization', vpa: 'Volunteer Provider Agreement',
   add_a_supervision: 'Addendum A: NP/PA Supervision', add_b_telehealth: 'Addendum B: Telehealth Services',
   add_c_education: 'Addendum C: Education and Training',
-  bh_agreement: 'Behavioral Health Provider and Trainee Agreement', attestation: 'Annual Volunteer Attestation'
+  bh_agreement: 'Behavioral Health Provider and Trainee Agreement', support_agreement: 'Non-Medical Volunteer Agreement',
+  attestation: 'Annual Volunteer Attestation'
 };
 
 /** Display order in the volunteer portal. */
 var DOC_ORDER = ['background_auth', 'phi_policy', 'confidentiality', 'vpa', 'add_a_supervision',
-  'add_b_telehealth', 'add_c_education', 'bh_agreement', 'attestation'];
+  'add_b_telehealth', 'add_c_education', 'bh_agreement', 'support_agreement', 'attestation'];
 
 var SIGNATURE_STATUS = {
   AWAITING_SUPERVISOR: 'Awaiting supervisor',

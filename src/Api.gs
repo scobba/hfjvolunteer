@@ -9,6 +9,7 @@ function api_bootstrap() {
     admin: admin,
     spreadsheetUrl: getSpreadsheet_().getUrl(),
     credentials: Object.keys(VOLUNTEER_CREDENTIALS),
+    callCredentials: Object.keys(VOLUNTEER_CREDENTIALS).filter(function (c) { return takesCall({ Credential: c }); }),
     credentialTypes: Object.keys(CREDENTIAL_TYPES).map(function (t) {
       return { type: t, board: CREDENTIAL_TYPES[t].board, lookupUrl: CREDENTIAL_TYPES[t].lookupUrl };
     }),

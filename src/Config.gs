@@ -156,10 +156,13 @@ var VOLUNTEER_CREDENTIALS = {
   AMFT: { group: 'BH_TRAINEE', licenses: [['CA AMFT Registration']] },
   ASW: { group: 'BH_TRAINEE', licenses: [['CA ASW Registration']] },
   APCC: { group: 'BH_TRAINEE', licenses: [['CA APCC Registration']] },
-  'Psych Associate': { group: 'BH_TRAINEE', licenses: [['CA Psychological Associate Registration']] }
+  'Psych Associate': { group: 'BH_TRAINEE', licenses: [['CA Psychological Associate Registration']] },
+  // Non-medical volunteers: no license; they don't take call.
+  'Case Management': { group: 'SUPPORT', licenses: [] },
+  'Patient Support': { group: 'SUPPORT', licenses: [] }
 };
 
 var GROUP_CATEGORY = {
   MD_DO: 'LIP', NP_PA: 'LIP', RN_CNA: 'NurseCNA',
-  BH_LICENSED: 'BehavioralHealth', BH_TRAINEE: 'BehavioralHealth'
+  BH_LICENSED: 'BehavioralHealth', BH_TRAINEE: 'BehavioralHealth', SUPPORT: 'Support'
 };
